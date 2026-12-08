@@ -1,0 +1,68 @@
+{
+  "sourceRepository": "https://gitlab-qw-enterprise.aliyun-inc.com/qwenwork/qwenwork-enterprise",
+  "sourceCommit": "5a99a8752751f4bc42f71ceaf45bf2127bf236b8",
+  "projectionVersion": 2,
+  "inputs": [
+    {
+      "id": "admin",
+      "path": "contracts/openapi/qwenwork-openapi-v1.json",
+      "sourceSha256": "7a9a64e3c1ae765eace9831622b4061f2b81f8d28d6f7f4b72578c5d463843f8",
+      "snapshot": "openapi/admin.json",
+      "snapshotSha256": "16992a5db1908794db448e306c1d58cbefe380cf5d892a7c6019a5dda3a6b893",
+      "operations": 211
+    },
+    {
+      "id": "sessions",
+      "path": "packages/qwenwork-session-mgmt/session-app-openapi.json",
+      "sourceSha256": "dce2330fe0df00a1a24d70d92a1efc155cf1aaf474e0d0c41c423de630df061a",
+      "snapshot": "openapi/sessions.json",
+      "snapshotSha256": "262c28607de945cbdfaacb3332dabb95af65c633540e167de7eadbabd4f32fea",
+      "operations": 24
+    },
+    {
+      "id": "scheduler",
+      "path": "packages/qwenwork-session-mgmt/session-openapi.json",
+      "sourceSha256": "df14befa24b8bd257855ead30b45ff5d1e566e487199e9e41f760024b10c80b1",
+      "snapshot": "openapi/scheduler.json",
+      "snapshotSha256": "2129c66f80e7f73196e193acce2c533267635155a40be3c4e4ccbfce90c86a0d",
+      "operations": 15
+    },
+    {
+      "id": "assets",
+      "path": "contracts/openapi/qwenwork-biz-service.json",
+      "sourceSha256": "9d588e390c0ccfbf5a4b941653af85e5422555139adf45430627cc0a1531408e",
+      "snapshot": "openapi/assets.json",
+      "snapshotSha256": "e9000a2009d4a61051f121d27722ef9fc7105ad7f20a8175bf84c10ea824049c",
+      "operations": 42
+    },
+    {
+      "id": "drive",
+      "path": "contracts/openapi/qwenwork-barn-app.json",
+      "sourceSha256": "4bd7a3853e3f0ea3560ad9d9028e7831aa6d15fc4aacb2613a7a25a4780d5c49",
+      "snapshot": "openapi/drive.json",
+      "snapshotSha256": "60ed5ad4a12081748a0ab318f799d6496509dc20b5058befd0c61dce1faa8aef",
+      "operations": 38
+    },
+    {
+      "id": "feedback",
+      "path": "contracts/openapi/qwenwork-client-platform-service.json",
+      "sourceSha256": "6f2ba75d9d6e7d3e1f024ed6f0981349ceff34243dbd2f11f3d17d7ade7d305d",
+      "snapshot": "openapi/feedback.json",
+      "snapshotSha256": "d6bc76ea2d7f11a70b36b59e2f36909314ea15efe087fc6627ee4491574f3c52",
+      "operations": 3
+    },
+    {
+      "id": "managedSessions",
+      "path": "packages/qwenwork-session-mgmt/session-claude-openapi.json",
+      "sourceSha256": "e57f55262e44b68ff05a94d51eed128c64ac4b9f45037ed6e4fa089661cf6740",
+      "snapshot": "openapi/managedSessions.json",
+      "snapshotSha256": "ee42869a7c12d13e29246a3ffb2e0147b07d9096744e4d70f65bcfc14ade11c9",
+      "operations": 8
+    }
+  ],
+  "excludedWebSockets": [
+    "api-chat-ws.md",
+    "api-notify-ws.md",
+    "api-stream-voice-input.md"
+  ]
+}

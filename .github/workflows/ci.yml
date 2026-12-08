@@ -1,0 +1,19 @@
+name: SDK CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.x'
+      - run: python3 scripts/generate.py --check
+      - run: python3 -m unittest discover -s tests -p 'test_contract.py'
+      - run: |
+          go test -race ./...
+          go vet ./...
+          go build ./...
+

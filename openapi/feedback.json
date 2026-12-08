@@ -1,0 +1,898 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "QwenWork SDK feedback",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/openapi/app/v1/feedback": {
+      "put": {
+        "description": "Accepts employee Cookies or IAM-issued APP user Bearer tokens. IAM validates current user and application eligibility; Cookie writes still require same-origin and CSRF. CPS derives ownership from trusted gateway identity and preserves feedback limits and source=web. Customer API Keys cannot call this endpoint.",
+        "operationId": "appCreateFeedback",
+        "parameters": [
+          {
+            "description": "Required for employee Cookie writes; not required for APP user Bearer authentication.",
+            "in": "header",
+            "name": "X-QwenWork-CSRF",
+            "schema": {
+              "description": "Required for employee Cookie writes; not required for APP user Bearer authentication.",
+              "enum": [
+                "1"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "encoding": {
+                "credits": {
+                  "contentType": "text/plain"
+                },
+                "description": {
+                  "contentType": "text/plain"
+                },
+                "extra": {
+                  "contentType": "text/plain"
+                },
+                "file": {
+                  "contentType": "application/zip,application/octet-stream"
+                },
+                "ide_type": {
+                  "contentType": "text/plain"
+                },
+                "ide_version": {
+                  "contentType": "text/plain"
+                },
+                "img_urls": {
+                  "contentType": "text/plain"
+                },
+                "org_id": {
+                  "contentType": "text/plain"
+                },
+                "oss_key": {
+                  "contentType": "text/plain"
+                },
+                "plan": {
+                  "contentType": "text/plain"
+                },
+                "plugin_version": {
+                  "contentType": "text/plain"
+                },
+                "request_id": {
+                  "contentType": "text/plain"
+                },
+                "silent": {
+                  "contentType": "text/plain"
+                },
+                "source": {
+                  "contentType": "text/plain"
+                },
+                "tags": {
+                  "contentType": "text/plain"
+                },
+                "user_email": {
+                  "contentType": "text/plain"
+                },
+                "user_id": {
+                  "contentType": "text/plain"
+                },
+                "user_name": {
+                  "contentType": "text/plain"
+                }
+              },
+              "schema": {
+                "properties": {
+                  "credits": {
+                    "maxLength": 16,
+                    "pattern": "^\\d+(?:\\.\\d+)?$",
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 4000,
+                    "type": "string"
+                  },
+                  "extra": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "contentEncoding": "binary",
+                    "contentMediaType": "application/octet-stream",
+                    "description": "Optional diagnostic ZIP; omit both file and oss_key when no diagnostics were collected. A successful submission then returns an empty result.url.",
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "ide_type": {
+                    "maxLength": 32,
+                    "type": "string"
+                  },
+                  "ide_version": {
+                    "maxLength": 256,
+                    "type": "string"
+                  },
+                  "img_urls": {
+                    "description": "Comma-separated signed URLs returned by the matching image upload request",
+                    "maxLength": 8192,
+                    "type": "string"
+                  },
+                  "org_id": {
+                    "description": "Legacy untrusted field; ignored in favor of APIG identity",
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "oss_key": {
+                    "maxLength": 128,
+                    "type": "string"
+                  },
+                  "plan": {
+                    "maxLength": 16,
+                    "type": "string"
+                  },
+                  "plugin_version": {
+                    "maxLength": 32,
+                    "type": "string"
+                  },
+                  "request_id": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "type": "string"
+                  },
+                  "silent": {
+                    "default": false,
+                    "description": "Persist feedback without showing it in the admin list or automatically reporting it to the center. Existing manual operations remain unchanged. Only true and false are accepted.",
+                    "type": "boolean"
+                  },
+                  "source": {
+                    "description": "Submitting terminal; omitted or empty means desktop for legacy clients",
+                    "enum": [
+                      "desktop",
+                      "web"
+                    ],
+                    "type": "string"
+                  },
+                  "tags": {
+                    "maxLength": 512,
+                    "type": "string"
+                  },
+                  "user_email": {
+                    "format": "email",
+                    "maxLength": 128,
+                    "type": "string"
+                  },
+                  "user_id": {
+                    "description": "Legacy untrusted field; ignored in favor of APIG identity",
+                    "maxLength": 64,
+                    "type": "string"
+                  },
+                  "user_name": {
+                    "maxLength": 64,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "request_id",
+                  "ide_type",
+                  "ide_version",
+                  "plugin_version",
+                  "description"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiagnosisResponse"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Always returned; correlates this request with backend request_id logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionErrorBody"
+                }
+              }
+            },
+            "description": "api_rate_limited: organization, operation or caller request budget exhausted. Wait at least Retry-After seconds before retrying.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Admission rejections use no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Minimum retry delay in seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Always returned; correlates this request with backend request_id logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionErrorBody"
+                }
+              }
+            },
+            "description": "rate_limit_unavailable: admission configuration or dependency unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Admission rejections use no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Always returned; correlates this request with backend request_id logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Always returned; correlates this request with backend request_id logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "webSession": []
+          },
+          {
+            "appUserToken": []
+          }
+        ],
+        "summary": "Create Web feedback with optional diagnostics",
+        "tags": [
+          "browserFeedback"
+        ],
+        "x-audience": "client",
+        "x-idempotency": "form:request_id",
+        "x-orchestration": false,
+        "x-resource-owner": "qwenwork-client-platform-service"
+      }
+    },
+    "/api/openapi/app/v1/feedback/history": {
+      "get": {
+        "description": "Accepts employee Cookies or IAM-issued APP user Bearer tokens. IAM validates current user and application eligibility; Cookie writes still require same-origin and CSRF. CPS derives ownership from trusted gateway identity and preserves feedback limits and source=web. Customer API Keys cannot call this endpoint. History excludes silent feedback and legacy automatic crash reports before counting and pagination.",
+        "operationId": "appListFeedbackHistory",
+        "parameters": [
+          {
+            "explode": false,
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "default": 1,
+              "format": "int64",
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "page_size",
+            "schema": {
+              "default": 20,
+              "format": "int64",
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackHistoryOutputBody"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Always returned; correlates this request with backend request_id logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionErrorBody"
+                }
+              }
+            },
+            "description": "api_rate_limited: organization, operation or caller request budget exhausted. Wait at least Retry-After seconds before retrying.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Admission rejections use no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Minimum retry delay in seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Always returned; correlates this request with backend request_id logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionErrorBody"
+                }
+              }
+            },
+            "description": "rate_limit_unavailable: admission configuration or dependency unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Admission rejections use no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Always returned; correlates this request with backend request_id logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Always returned; correlates this request with backend request_id logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "webSession": []
+          },
+          {
+            "appUserToken": []
+          }
+        ],
+        "summary": "List the current user's feedback from the last 30 days",
+        "tags": [
+          "browserFeedback"
+        ],
+        "x-audience": "client",
+        "x-idempotency": "none",
+        "x-orchestration": false,
+        "x-resource-owner": "qwenwork-client-platform-service"
+      }
+    },
+    "/api/openapi/app/v1/feedback/images": {
+      "put": {
+        "description": "Accepts employee Cookies or IAM-issued APP user Bearer tokens. IAM validates current user and application eligibility; Cookie writes still require same-origin and CSRF. CPS derives ownership from trusted gateway identity and preserves feedback limits and source=web. Customer API Keys cannot call this endpoint.",
+        "operationId": "appUploadFeedbackImages",
+        "parameters": [
+          {
+            "description": "Required for employee Cookie writes; not required for APP user Bearer authentication.",
+            "in": "header",
+            "name": "X-QwenWork-CSRF",
+            "schema": {
+              "description": "Required for employee Cookie writes; not required for APP user Bearer authentication.",
+              "enum": [
+                "1"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "encoding": {
+                "images": {
+                  "contentType": "image/png,image/jpeg,image/gif,image/webp"
+                },
+                "request_id": {
+                  "contentType": "text/plain"
+                }
+              },
+              "schema": {
+                "properties": {
+                  "images": {
+                    "items": {
+                      "contentEncoding": "binary",
+                      "contentMediaType": "application/octet-stream",
+                      "format": "binary",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "request_id": {
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_-]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "request_id",
+                  "images"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImageResponse"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Always returned; correlates this request with backend request_id logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionErrorBody"
+                }
+              }
+            },
+            "description": "api_rate_limited: organization, operation or caller request budget exhausted. Wait at least Retry-After seconds before retrying.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Admission rejections use no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "description": "Minimum retry delay in seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Always returned; correlates this request with backend request_id logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdmissionErrorBody"
+                }
+              }
+            },
+            "description": "rate_limit_unavailable: admission configuration or dependency unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "description": "Admission rejections use no-store.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "description": "Always returned; correlates this request with backend request_id logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Error",
+            "headers": {
+              "X-Request-Id": {
+                "description": "Always returned; correlates this request with backend request_id logs.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "webSession": []
+          },
+          {
+            "appUserToken": []
+          }
+        ],
+        "summary": "Upload feedback screenshots",
+        "tags": [
+          "browserFeedback"
+        ],
+        "x-audience": "client",
+        "x-idempotency": "none",
+        "x-orchestration": false,
+        "x-resource-owner": "qwenwork-client-platform-service"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DiagnosisResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/DiagnosisResponse.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/UploadResult"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "requestId",
+          "success",
+          "result"
+        ],
+        "type": "object"
+      },
+      "UploadResult": {
+        "additionalProperties": false,
+        "properties": {
+          "applicationLogsStatus": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "AdmissionErrorBody": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error",
+          "code",
+          "detail",
+          "request_id"
+        ],
+        "type": "object"
+      },
+      "ErrorModel": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/ErrorModel.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "detail": {
+            "description": "A human-readable explanation specific to this occurrence of the problem.",
+            "examples": [
+              "Property foo is required but is missing."
+            ],
+            "type": "string"
+          },
+          "errors": {
+            "description": "Optional list of individual error details",
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "instance": {
+            "description": "A URI reference that identifies the specific occurrence of the problem.",
+            "examples": [
+              "https://example.com/error-log/abc123"
+            ],
+            "format": "uri",
+            "type": "string"
+          },
+          "status": {
+            "description": "HTTP status code",
+            "examples": [
+              400
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "description": "A short, human-readable summary of the problem type. This value should not change between occurrences of the error.",
+            "examples": [
+              "Bad Request"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "default": "about:blank",
+            "description": "A URI reference to human-readable documentation for the error.",
+            "examples": [
+              "https://example.com/errors/example"
+            ],
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "description": "Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id'",
+            "type": "string"
+          },
+          "message": {
+            "description": "Error message text",
+            "type": "string"
+          },
+          "value": {
+            "description": "The value at the given location"
+          }
+        },
+        "type": "object"
+      },
+      "FeedbackHistoryOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/FeedbackHistoryOutputBody.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/HistoryPage"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "data"
+        ],
+        "type": "object"
+      },
+      "HistoryPage": {
+        "additionalProperties": false,
+        "properties": {
+          "hasMore": {
+            "type": "boolean"
+          },
+          "list": {
+            "items": {
+              "$ref": "#/components/schemas/HistoryItem"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "page": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "pageSize": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "list",
+          "page",
+          "pageSize",
+          "total",
+          "hasMore"
+        ],
+        "type": "object"
+      },
+      "HistoryItem": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "description",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "ImageResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "examples": [
+              "https://example.com/schemas/ImageResponse.json"
+            ],
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/ImageResult"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "requestId",
+          "success",
+          "result"
+        ],
+        "type": "object"
+      },
+      "ImageResult": {
+        "additionalProperties": false,
+        "properties": {
+          "imageUrls": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "imageUrls"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "webSession": {
+        "in": "cookie",
+        "name": "qwenwork_web_session",
+        "type": "apiKey"
+      },
+      "appUserToken": {
+        "bearerFormat": "JWT",
+        "description": "IAM-issued APP user Access Token; current user and application permissions apply.",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  }
+}

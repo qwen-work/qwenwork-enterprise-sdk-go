@@ -1,0 +1,17 @@
+{
+  "typescriptCommit": "9e0723642ae1d3fd965851b9881c65bd48461987",
+  "contractCommit": "5a99a8752751f4bc42f71ceaf45bf2127bf236b8",
+  "operations": 341,
+  "sha256": {
+    "openapi/sessions.json": "262c28607de945cbdfaacb3332dabb95af65c633540e167de7eadbabd4f32fea",
+    "openapi/drive.json": "60ed5ad4a12081748a0ab318f799d6496509dc20b5058befd0c61dce1faa8aef",
+    "openapi/resources.json": "26615f694de23c14306ec30328facfd8bd3d469e076da5744946c1d568698d51",
+    "openapi/scheduler.json": "2129c66f80e7f73196e193acce2c533267635155a40be3c4e4ccbfce90c86a0d",
+    "openapi/manifest.json": "e0cc5afef920c8303493ec3be70f53c44b8166dccbd0d2fe5c279102bdd0dfa7",
+    "openapi/selection.json": "d4f602c3d7cab6a8bd211fc1a195376bfa446f49d03695d8e015fab075e16c87",
+    "openapi/admin.json": "16992a5db1908794db448e306c1d58cbefe380cf5d892a7c6019a5dda3a6b893",
+    "openapi/assets.json": "e9000a2009d4a61051f121d27722ef9fc7105ad7f20a8175bf84c10ea824049c",
+    "openapi/feedback.json": "d6bc76ea2d7f11a70b36b59e2f36909314ea15efe087fc6627ee4491574f3c52",
+    "openapi/managedSessions.json": "ee42869a7c12d13e29246a3ffb2e0147b07d9096744e4d70f65bcfc14ade11c9"
+  }
+}
