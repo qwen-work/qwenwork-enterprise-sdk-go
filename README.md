@@ -1,36 +1,43 @@
-# QwenWork Enterprise go SDK
+# QwenWork Enterprise Go SDK
 
-Native Admin and App clients for QwenWork Enterprise. The SDK covers all 341 public HTTP/SSE operations in the pinned TypeScript baseline. Managed Agents use `agents` / `sessions`; QwenWork-native sessions use `native.sessions`.
+独立的 Go Admin/App SDK，对齐 TypeScript 基线的 341 个公开 HTTP/SSE 操作和 521 个组件 schema。要求 Go 1.22+。
 
-The backend owns authorization and agent execution. This SDK does not run an agent loop. Admin API keys and App access tokens are separate client credentials. Use HTTPS origins; loopback HTTP is permitted for local tests.
+- **Admin** 使用企业 API Key；**App** 使用用户 Access Token 或应用提供的 token provider。
+- Managed Agents 入口为 agents / sessions；原生会话入口为 native.sessions（Java 使用 native_()）。
+- context.Context 取消；每个操作独立 Request 类型；Response[T]；map 模型提供类型化 With... 方法。
 
-## Contract and generation
+## 构建与使用
 
-`openapi/baseline.json` records the TypeScript commit and upstream contract commit. `openapi/operations.json` preserves TypeScript operation metadata (retry, idempotency, pagination, media and protocol). `openapi/normalized.json` is the normalized schema projection, including the existing upstream DTO corrections. Raw upstream snapshots are retained separately.
+```sh
+python3 scripts/ci.py
+go run ./examples/basic -offline
+```
+
+包标识：`gitlab.alibaba-inc.com/QwenWorkAI/qwenwork-enterprise-sdk-go`。当前交付保留既有 GitLab 远程配置与初始提交；本次改动留在本地供 Review，未推送或发布包。离线构建与运行不依赖相邻 TypeScript 仓库；Go/Java 的代码生成和契约检查另需 Python 3.10+。
+
+参见 [语言使用说明](docs/usage.md)、[可运行示例](examples/)、[全部操作](docs/operations.md)、[Review 与验证记录](docs/review.md)。
+
+## 运行时行为
+
+- 默认总请求超时 30 秒，符合重试条件的请求最多重试两次；尊重 Retry-After。非幂等写入不会自动重试。
+- 明确区分 Admin/App 凭据；提供结构化 API 错误、请求 ID、响应状态与响应头；不跟随重定向。
+- 惰性 page/cursor/offset 分页；检测不前进的分页游标。
+- 增量 SSE，支持 Native done 和 Managed 批次 checkpoint。关闭订阅不会停止服务端任务；重新连接由调用方控制。
+- 文件上传采用 create → HTTPS 签名 PUT → complete；PUT 不携带业务认证信息，错误保留失败阶段和上传会话 ID。
+- 模型保留缺省字段、显式 null 和未知响应字段；复杂 union 为动态类型。SDK 不运行 Agent loop。
+
+## 契约维护
+
+`openapi/baseline.json` 固定 TypeScript 与服务端契约 commit，并记录快照摘要。常规生成完全离线：
 
 ```sh
 python3 scripts/generate.py
 python3 scripts/generate.py --check
-python3 -m unittest discover -s tests -p 'test_contract.py'
+python3 scripts/generate_fixtures.py --check
 ```
 
-Generation is offline and deterministic. Python 3.10+ is needed only for generation and common contract checks in the Go/Java repositories. Package consumers use their language's native runtime. There is no runtime dependency on TypeScript or on an adjacent checkout.
+同步新基线时使用 `scripts/sync_baseline.py --source /path/to/qwenwork-enterprise-sdk --commit FULL_COMMIT` 先查看差异，指定 `--apply` 写入，随后重新生成代码和 fixtures 并审查差异。此维护步骤需要 Node.js；安装后的 SDK 不需要 Node.js。
 
-See [the language guide](docs/usage.md), [all operations](docs/operations.md), and [review/verification notes](docs/review.md). Public package names and remote repository URLs are proposed identifiers; this delivery does not publish packages or create remote GitHub repositories.
+每个仓库独立版本、CI 与发布节奏。CI 仅校验和构建，不发布。运行时不自动读取 .env.local；示例通过环境变量取值。`.env.example` 不包含凭据。
 
-## Common behavior
-
-- 30-second request timeout and at most two retries by default. Non-idempotent writes are not retried. Optional-idempotency writes retry only with a key. Transient statuses: 408, 429, 502, 503, 504; Retry-After is respected within the request budget.
-- Bearer authorization, request ID and structured API errors. Redirects are returned without following them, preventing credential forwarding.
-- Lazy page/cursor/offset iterators, including nested collection envelopes and continuation-loop detection.
-- SSE is consumed incrementally. Native streams require `done`; Managed Agents allow clean EOF and use opaque batch checkpoints. Closing a stream closes the subscription, not the server-side task. Reconnection is caller-controlled.
-- Upload uses create → HTTPS signed PUT without business credentials → complete. Upload failures retain stage and session ID.
-- Request maps preserve absent fields versus explicit JSON null. Generated model setters preserve wire names and extensible response values. Complex schema unions remain dynamic values; consult the pinned schemas when narrowing them.
-
-## Development and releases
-
-Each repository owns its build, tests and version. Change contracts through an explicitly pinned baseline update, then regenerate and review the inventory and all generated diffs. Do not edit generated files manually. CI checks drift and native tests; it never publishes automatically. Version the Go module using `v0.1.0` tags at its repository root. Python and Java package versions are in `pyproject.toml` / `pom.xml`.
-
-Live integration checks require explicitly supplied environment variables. No SDK reads `.env.local` at runtime. Never commit credentials or reports containing business data.
-
-Licensed under Apache-2.0.
+Apache-2.0，见 [LICENSE](LICENSE)。

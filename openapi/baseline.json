@@ -3,6 +3,8 @@
   "contractCommit": "5a99a8752751f4bc42f71ceaf45bf2127bf236b8",
   "operations": 341,
   "sha256": {
+    "openapi/operations.json": "270e12bd90ee3f97172828e486ccdcd78d85ab28cd10d23889323ceacf1b0df6",
+    "openapi/normalized.json": "766fe5a8828b6623b5a5ec9dffe0056f6128b0e7a837d747237e5a2b3faacea6",
     "openapi/sessions.json": "262c28607de945cbdfaacb3332dabb95af65c633540e167de7eadbabd4f32fea",
     "openapi/drive.json": "60ed5ad4a12081748a0ab318f799d6496509dc20b5058befd0c61dce1faa8aef",
     "openapi/resources.json": "26615f694de23c14306ec30328facfd8bd3d469e076da5744946c1d568698d51",

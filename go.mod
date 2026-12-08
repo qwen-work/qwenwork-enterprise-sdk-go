@@ -1,3 +1,3 @@
-module github.com/qwen-work/qwenwork-enterprise-go
+module gitlab.alibaba-inc.com/QwenWorkAI/qwenwork-enterprise-sdk-go
 
 go 1.22
